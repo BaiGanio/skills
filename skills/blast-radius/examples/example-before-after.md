@@ -153,17 +153,18 @@ Measured in notes-api (the current repo, with 4 of the 6 files). notes-web was r
 
 </details>
 
-<sub>Made by blast-radius v0.8.0</sub>
+<sub>Made by blast-radius v0.8.1</sub>
 
 <!-- blast-radius:after id=idea-add-tags-notes version=1 date=2026-11-27 -->
 ## Blast radius AFTER: Add tags to notes
 
 **Merge score 17/100** (not ready) · **Size L** (guess was L) · confidence high · accuracy 50% · 4 file(s) · 1 repo(s) · security L · findings 2 high, 3 medium, 1 low · now 2 high, 2 medium, 5 low · PR: branch feat/tags (no PR)
 
-> **Merge score**: 17/100, not ready. Bug risk: high (F1, run). Fix first: F1, F2.
+> **Merge score**: 17/100, not ready: `100 - 25 x 2 (F1, F2) - 10 x 3 (F5-F7) - 3 (F10) = 17`. Bug risk: high (F1, run). Fix first: F1, F2.
 > **WHAT check**: partly. The API stores tags, returns them, and filters with `GET /notes?tag=`. Bad tags do not get 400, `docs/api.md` is not updated, and notes-web has no tag input or filter yet.
 > **FIT check**: 3 of 6 rules followed. Worst break: `tags` is not checked, and one bad value can crash the API (F1).
 > **Test trust**: 0 of 4 "Done when" checks proved. No drift or cheating seen. Biggest gap: "bad tags get 400" has no test, and the code gives 201 (F1; no route test, F6).
+> **Steps**: 1 of 6 done. Partly: S6. Not done: S1, S3, S4, S5.
 > **Biggest surprise**: the filter went to the server (`?tag=`, BEFORE question 1), not the browser way the BEFORE report sized. A SQLite migration was added, but no code runs it (F7).
 > **Top findings**: F1 `tags: null` plus `GET /notes?tag=x` crashes the API · F2 `docs/api.md` not updated · F5 notes-web has no tag part yet
 > **Look ahead**: A1 notes-web `listNotes` has no tag yet · A2 each GET scans every note
@@ -315,4 +316,4 @@ Not changed (seen): `src/server.js` (`startsWith('/notes')` passes `?tag=` throu
 
 </details>
 
-<sub>Made by blast-radius v0.8.0</sub>
+<sub>Made by blast-radius v0.8.1</sub>
