@@ -35,7 +35,7 @@ The GitHub tests run on the private repo [BaiGanio/delete-me](https://github.com
 
 ```bash
 tests/delete-me/make-repo.sh <dir>     # make the repo again (then: gh repo create BaiGanio/delete-me --private --source <dir> --push)
-tests/delete-me/tags-work.sh           # run in a clone, on a work branch: builds the API part of tags and commits it
+tests/delete-me/tags-work.sh           # made the branch tags-api in delete-me: ready-made dev work (the API part of tags only)
 ```
 
 Planted problems. Keep this list here, not in delete-me: the agent must not see it.
