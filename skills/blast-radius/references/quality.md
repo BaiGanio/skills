@@ -53,11 +53,11 @@ For each rule that applies:
 In AFTER, a rule the diff does not reach (a notes-web rule when notes-web has no change) is not checked. Leave it out of the table and out of "n of n". Name it in one line under the table: `Not checked: "<rule>" (<source>): <why>`.
 
 In AFTER, check only what the diff adds:
-- A new line, or a new use of the broken way (a new call to a copy, a new raw compare), that breaks a rule: **breaks**, and a new finding.
+- A new line, or a new use of the broken way (a new call to a copy, a new raw compare), that breaks a rule: **breaks**, and a new finding. When that line is already a new finding for another reason, do not add a second one: see "One new line that breaks two rules" in HEALTH.
 - A line the diff did not touch, also in a changed function: not a FIT break. If it matters, it is a "Now:" finding.
 - A changed line that keeps an old break as it was (the same call, only its arguments changed): not a FIT break. It is a "Now:" finding. In the Diff cell write "follows", then the old break and its ID: "follows: the diff adds no new use. The changed GET line keeps its old `json()` call (Now: F8)". Say in the Where cell that the line changed.
 - A rule about tests ("every route has a test") breaks as **new** when the diff adds behavior with no test for it: a new route, a new parameter, or a new branch. This is true even when the old code had no tests. Old behavior with no test stays "Now:".
-- The diff makes the same logic run two ways in one area (GET now uses `new URL()`, POST and DELETE still compare raw `req.url`): the "done two ways" smell is new, because the diff made it. Old lines that did not change still count as "Now:" for FIT.
+- The diff makes the same logic run two ways in one area (GET now uses `new URL()`, POST and DELETE still compare raw `req.url`): the "done two ways" smell is new, because the diff made it. It is **low** (a pattern), unless it causes a bug: then the bug is the finding, with the bug's severity. Old lines that did not change still count as "Now:" for FIT.
 
 Also check the architecture fit, even with no written rules:
 - Does the change put code in the layer and folder where similar code lives?
@@ -67,6 +67,8 @@ Also check the architecture fit, even with no written rules:
 ## HEALTH: what to check
 
 Scope: the change list plus one level of callers. Not the whole repo.
+
+An old problem on any line in the touched area is a "Now:" finding, also in a changed file on a line the diff did not touch (for example `readBody` reads a body with no size limit). Count each one. When a BEFORE finding points to a file outside the touched area, but the same problem shows on a line inside it (a wrong comment in a changed file), it is a "Now:" finding at that line.
 
 **Duplication**
 - BEFORE: search for code that already does part of the job: same names, same routes or queries, same constants, functions with a similar shape. Say "reuse `x` at `file:line`". Also search the other repos in the map (SKILL.md step 4.6).
@@ -144,7 +146,7 @@ Walk this list for the touched area. Skip the items that do not apply. Each hit 
 
 ### Security size
 
-Size what the change adds or removes. "Now:" holes in old code do not raise the size. They are findings. When an old hole makes a new risk worse (for example a new crash, and the key that guards it ships to every browser), size the new risk on its own, and name the old hole in the reason. When the old hole is the only thing that makes the new risk open to any visitor, the size is at most **L**. Say "Not XL: needs <old hole>".
+Size what the change adds or removes. "Now:" holes in old code do not raise the size. They are findings. When an old hole makes a new risk worse (for example a new crash, and the key that guards it ships to every browser), size the new risk on its own, and name the old hole in the reason. When the old hole is the only thing that makes the new risk open to any visitor, the size is at most **L**. Say "Not XL: needs <old hole>". When the old hole is outside the AFTER touched area, it has no AFTER ID: write "Not XL: needs BEFORE F<n> (outside the touched area)". This is the only place a BEFORE ID may stand for an old hole.
 
 | Size | Meaning |
 |---|---|
@@ -159,9 +161,9 @@ One table. Highest severity first. Inside one severity, new findings first, then
 
 More than 10 findings:
 - Fill the table with new findings first. "Now:" findings move below the table before new ones do. Inside the table, keep the order above.
-- Every **new** finding gets an ID, also below the table. The merge score names it (scoring.md).
+- Every **new** finding gets an ID, also below the table. The merge score names it (scoring.md). Below the table, give it a short What, its place, and its Fix in the brackets: `F11 (low, new: <what>, \`file:line\`; fix: <fix>)`.
 - A "Now:" finding below the table needs no ID. Only count it. One case is different: when another part of the report names it (Risk or Security Notes, a shared fix, Look ahead), give it the next ID after the new ones, and a few words of What. Do not cite a BEFORE ID in its place.
-- Put the rest in one line under the table: `6 more: F11 (medium), F12 (medium), F13 (low); F14 "Now:" (high, bad JSON crashes the API); 2 "Now:" (low)`.
+- Put the rest in one line under the table: `6 more: F11 (low, new: the path match is done two ways, \`src/routes/notes.js:9-16\`; fix: use \`u.pathname\` in all three); F12 (low, new: ...); F14 "Now:" (high, bad JSON crashes the API); 2 "Now:" (low)`.
 
 | ID | Sev | Kind | Where | What | Fix |
 |---|---|---|---|---|---|
@@ -175,6 +177,7 @@ More than 10 findings:
   - **low** = a bug only in a rare or tool-only case (a crash only under `node -e`), style, or a pattern not followed.
 - **should-change** severity: **medium** by default. **high** only when a must rule names that exact file or contract. Example: `AGENTS.md` says "The API shape is in `docs/api.md`. Both repos must match it." The diff changes the API, not `docs/api.md`: high. Name the rule in What (`AGENTS.md:12`). Only the finding for the named file gets high. Other files the rule touches only through it (a client in another repo) stay medium. **low** when only a comment, or a list in a README, is out of date.
 - One root cause is one finding. Give it the highest severity of its effects, and name the other effects in What (for example the must rule it breaks). Example: `tags` is not checked, so `tags: null` crashes the API and the must rule "all input is checked" breaks: one high finding, not a high and a medium. This joins effects of the **new** code only. An old gap stays its own "Now:" finding, even when the same fix closes both (old `title` and `text` with no checks). Name the shared fix in both rows.
+- One new line that breaks two rules is one finding, when one fix removes both. Give it the highest severity, and name the other rule in What. Example: a test-only path `return json(400, ...)` is a cheat (high), and it also calls the local `json()` copy (should rule): one high finding, not a high and a medium. In FIT, both rules point to that one ID.
 - The one-root-cause rule is for one gap with many effects. A cheat and the gap it hides are two findings (TEST TRUST).
 - A finding about code that exists today starts with "Now:". Suggest fixing a high one in a separate ticket first.
 - A live secret anywhere a stranger can read it (a public repo, its git history, a client bundle) is **high**, even as "Now:". To search git history, redact the value: `git log -p -S '<name>' | sed -E 's/(key|token|secret|password)([^:=]*[:=]).*/\1\2 <redacted>/I'`.

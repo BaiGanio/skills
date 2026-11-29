@@ -118,6 +118,10 @@ In file mode, add this under the BEFORE text. In comment mode, this is the whole
 
 <diagram from the diff; surprises dashed; still to do dotted (`todo`)>
 
+**Before → after** (only when Design or Architecture is M or bigger; open, not in a `<details>` block)
+
+<diagram: the old flow and the new flow, side by side>
+
 <details><summary>Guess vs real</summary>
 
 | Part | Guess | Real | Diff | Notes |

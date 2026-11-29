@@ -42,7 +42,7 @@ Read this file only in AFTER mode. It replaces nothing in SKILL.md: the steps th
    - **WHAT check**: does the diff do what WHAT said? yes, partly, or no, and why.
    - **Hits**: files in the guess that changed. A "maybe" that changed is a hit.
    - **Surprises**: files that changed but were not in the guess. Say why, if you can see it.
-   - **Missed**: files in the guess that did not change. Still to do, or a wrong guess? A "maybe" that did not change is Missed only when its "if" came true and the file still needs the change.
+   - **Missed**: files in the guess that did not change. Still to do, or a wrong guess? A "maybe" that did not change is Missed only when its "if" came true and the file still needs the change. When the "if" came true but the file is still correct as it is (for example it lists calls that no code makes yet), put it under "Maybe, not changed", and say why in a few words.
    - **Maybe, not changed**: the other "maybe" files that did not change. List them on their own line. They are not Missed, and they do not count in accuracy.
    - **Questions**: for each BEFORE open question, say if the diff answered it (and how) or it is still open. The chat summary counts the open ones.
    - **Accuracy**: hits / (hits + surprises + missed), as a percent. Do not count the report file, lock files, or vendored files.

@@ -3,7 +3,7 @@
 <!-- blast-radius:before id=idea-add-tags-notes version=1 date=2026-11-27 -->
 ## Blast radius: Add tags to notes
 
-**Size L** · confidence medium · 6 file(s) · 2 repo(s) · security M · now 3 high, 4 medium, 5 low · new 0 high, 0 medium, 0 low · source: text
+**Size L** · confidence medium · 6 file(s) · 2 repo(s) · security M · now 3 high, 4 medium, 6 low · new 0 high, 0 medium, 0 low · source: text
 
 > **WHAT**: Notes get a list of tags when they are made, and the web app can filter its list to one tag. Done when `POST /notes` with `{title, text, tags: ["work"]}` returns the tags, `GET /notes` returns them, bad tags get 400, and in the web app: add 2 notes, tag one "work", pick "work", and only that note shows.
 > **WHY**: The list is one flat list with no way to group notes, so users who keep many notes cannot find them. Tags let them find a note fast. (guess)
@@ -99,7 +99,7 @@ Checklist for the person who does the work. **Now** is the code in the touched a
 
 </details>
 
-<details><summary>Findings: health and security (12)</summary>
+<details><summary>Findings: health and security (13)</summary>
 
 | ID | Sev | Kind | Where | What | Fix |
 |---|---|---|---|---|---|
@@ -114,7 +114,7 @@ Checklist for the person who does the work. **Now** is the code in the touched a
 | F9 | low | bug | `notes-api/src/server.js:13` | Now: importing `server.js` throws when `process.argv[1]` is undefined (for example under `node -e`). (run) Route tests that import it under `node --test` are fine. | Use `process.argv[1]?.endsWith(...)` or an `import.meta` check. |
 | F10 | low | smell | `notes-web/src/api.js:3-5` | Now: no `r.ok` check, so a 400 from the new tag checks comes back as if it were a note, and the user sees nothing. (seen) | Check `r.ok` and show the error message. |
 
-2 more, both "Now:" (low): `DELETE /notes/:id` returns 204 for an id that does not exist (`notes-api/src/routes/notes.js:12`); typo "Not foud" (`notes-api/src/server.js:9`).
+3 more, all "Now:" (low): `DELETE /notes/:id` returns 204 for an id that does not exist (`notes-api/src/routes/notes.js:12`); typo "Not foud" (`notes-api/src/server.js:9`); `readBody` reads a body of any size, no limit (`notes-api/src/routes/notes.js:4`).
 
 Reuse: `readJson` and `sendJson` at `notes-api/src/http.js:2-8`; the `db` object pattern at `notes-api/src/db.js:4-8` for storing and filtering tags; `FormData` reading at `notes-web/src/app.js:14` for the tag input; `textContent` rendering at `notes-web/src/app.js:7` for tag text.
 
@@ -145,11 +145,11 @@ Measured in notes-api (the current repo, with 4 of the 6 files). notes-web was r
 <!-- blast-radius:after id=idea-add-tags-notes version=1 date=2026-11-27 -->
 ## Blast radius AFTER: Add tags to notes
 
-**Merge score 17/100** (not ready) · **Size L** (guess was L) · confidence high · accuracy 50% · 4 file(s) · 1 repo(s) · security L · findings 2 high, 3 medium, 1 low · now 2 high, 2 medium, 3 low · PR: branch feat/tags (no PR)
+**Merge score 17/100** (not ready) · **Size L** (guess was L) · confidence high · accuracy 50% · 4 file(s) · 1 repo(s) · security L · findings 2 high, 3 medium, 1 low · now 2 high, 2 medium, 5 low · PR: branch feat/tags (no PR)
 
 > **Merge score**: 17/100, not ready. Bug risk: high (F1, run). Fix first: F1, F2.
 > **WHAT check**: partly. The API stores tags, returns them, and filters with `GET /notes?tag=`. Bad tags do not get 400, `docs/api.md` is not updated, and notes-web has no tag input or filter yet.
-> **FIT check**: 4 of 7 rules followed. Worst break: `tags` is not checked, and one bad value can crash the API (F1).
+> **FIT check**: 3 of 6 rules followed. Worst break: `tags` is not checked, and one bad value can crash the API (F1).
 > **Test trust**: 0 of 4 "Done when" checks proved. No drift or cheating seen. Biggest gap: "bad tags get 400" has no test, and the code gives 201 (F1; no route test, F6).
 > **Biggest surprise**: the filter went to the server (`?tag=`, BEFORE question 1), not the browser way the BEFORE report sized. A SQLite migration was added, but no code runs it (F7).
 > **Top findings**: F1 `tags: null` plus `GET /notes?tag=x` crashes the API · F2 `docs/api.md` not updated · F5 notes-web has no tag part yet
@@ -215,21 +215,20 @@ Overall: L, from Risk and Security. Only 2 of the 6 parts are L, so not XL.
 
 </details>
 
-<details><summary>Fit: project rules (4 follow, 3 break)</summary>
+<details><summary>Fit: project rules (3 follow, 3 break)</summary>
 
 Sources: `.blast-radius/standards.md`, `AGENTS.md`, the BEFORE checklist. Not found: CLAUDE.md, CONTRIBUTING.md, ADRs, lint or format config.
 
 | Rule | Source | Diff | Where |
 |---|---|---|---|
 | All HTTP input is checked. Bad input returns 400, never crashes. | `.blast-radius/standards.md` (must) | breaks (F1) | `src/routes/notes.js:11`, `src/db.js:5-6` |
-| No secrets in client code. | `.blast-radius/standards.md` (must) | follows: the diff adds none | - |
 | Every route has a test. | `.blast-radius/standards.md` (should) | breaks (F6) | `test/notes.test.js:10-13` |
 | Routes parse the URL with `new URL()`. | `.blast-radius/standards.md` (should) | follows on the changed GET line; POST and DELETE still compare raw `req.url` (Now: F9; the "two ways" smell is F10) | `src/routes/notes.js:9-12` |
 | Use `src/http.js` helpers for JSON bodies and responses. | `.blast-radius/standards.md` (should) | follows: the diff adds no new use of the copies. The changed GET line keeps its old `json()` call (Now: F8) | `src/routes/notes.js:8,10` (line 10 changed) |
 | Layers: routes -> db. Filter in `db.js`. | `.blast-radius/standards.md` (architecture) | follows | `src/db.js:5` |
 | The API shape is in `docs/api.md`; both repos match it. | `AGENTS.md:12` | breaks (F2) | `docs/api.md:7-8` |
 
-Not checked: "show note data with `textContent`" (pattern, notes-web): notes-web has no change yet.
+Not checked: "No secrets in client code" (`.blast-radius/standards.md`, must): the diff has no client code. "Show note data with `textContent`" (pattern, notes-web): notes-web has no change yet.
 
 </details>
 
@@ -246,7 +245,7 @@ Drift and cheating: none seen. Checked: the diff changes no old assert, skips or
 
 </details>
 
-<details><summary>Findings: health and security (13)</summary>
+<details><summary>Findings: health and security (15)</summary>
 
 | ID | Sev | Kind | Where | What | Fix |
 |---|---|---|---|---|---|
@@ -261,7 +260,7 @@ Drift and cheating: none seen. Checked: the diff changes no old assert, skips or
 | F9 | medium | standard | `src/routes/notes.js:11-12` | Now: POST and DELETE still compare raw `req.url`, which breaks the should rule "Routes parse the URL with `new URL()`". Same as BEFORE F4; the diff fixed it for GET only. (seen) | Use `u.pathname` for all three (the same fix closes F10). |
 | F10 | low | smell | `src/routes/notes.js:10-12` | The same path match is done two ways: GET uses `u.pathname`, POST and DELETE compare raw `req.url`. The diff made this split. `POST /notes?x=1` gets 405. (run) | Use `u.pathname` for all three (the same fix closes F9). |
 
-3 more, all "Now:" (low): `DELETE /notes/:id` returns 204 for an id that does not exist (`src/routes/notes.js:13`); typo "Not foud" (`src/server.js:9`); importing `src/server.js` throws when `process.argv[1]` is undefined (`src/server.js:13`).
+5 more, all "Now:" (low): `DELETE /notes/:id` returns 204 for an id that does not exist (`src/routes/notes.js:13`); typo "Not foud" (`src/server.js:9`); importing `src/server.js` throws when `process.argv[1]` is undefined (`src/server.js:13`); `readBody` reads a body of any size, no limit (`src/routes/notes.js:4`); `src/db.js:1` says the deploy uses SQLite, but no code runs `001_init.sql`.
 
 Still open from BEFORE, outside the touched area: BEFORE F2 (API key in client code, `notes-web/src/config.js:2`, fallback `src/auth.js:2`), BEFORE F5 (click on a note deletes it), BEFORE F10 (no `r.ok` check in `notes-web/src/api.js`).
 
