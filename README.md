@@ -114,7 +114,7 @@ Size L · confidence medium · 6 files · 2 repos · security M · now 2 high, 5
 > Top findings: F1 bad JSON crashes the API · F2 API key in client code · ...
 ```
 
-Then an impact diagram, the open questions, and closed blocks with the details.
+Then an impact diagram, the open questions, the steps to do the work in order (each with a check), and closed blocks with the details.
 Full example: [example-before-after.md](skills/blast-radius/examples/example-before-after.md).
 
 ### Flags

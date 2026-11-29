@@ -36,6 +36,19 @@ flowchart LR
 4. Is the SQLite store real? `notes-api/src/db.js:1` says the deploy uses SQLite, but no code runs `src/migrations/001_init.sql` (F8). If it is real, tags need a `002` migration.
 5. Who asked for tags, and what problem do they have? The ticket gives no reason, so WHY is a guess.
 
+<details><summary>Steps (6)</summary>
+
+| ID | Do | Files | Uses | Check |
+|---|---|---|---|---|
+| S1 | Fix the bad JSON crash first: use `readJson` and `sendJson`, and delete the local copies | `notes-api/src/routes/notes.js` | F1, F7, reuse `notes-api/src/http.js:2-8`, FIT: use `src/http.js` helpers | route test: bad JSON gets 400, and the process stays up |
+| S2 | Store `tags` on the note in `db.add` (if question 4 is yes: also `notes-api/src/migrations/002_tags.sql`) | `notes-api/src/db.js`, `notes-api/test/notes.test.js` | the `db` pattern at `notes-api/src/db.js:4-8`, FIT: layers | test: `db.add` with tags, then `db.list` returns them |
+| S3 | Check the POST input: `title` and `text` are strings, `tags` is an array of short strings with a max count; else 400 | `notes-api/src/routes/notes.js`, `notes-api/test/notes.test.js` | F3, F6, FIT: all input is checked, every route has a test | route tests: POST with `tags: ["work"]` returns the tags, `GET /notes` returns them, bad tags get 400 |
+| S4 | Add `tags` to the POST body and both responses | `notes-api/docs/api.md` | FIT: `AGENTS.md:12` (both repos match the contract) | read: `docs/api.md:7-8` shows `tags` |
+| S5 | Tag input in the form; send and show tags | `notes-web/index.html`, `notes-web/src/app.js` | `FormData` at `notes-web/src/app.js:14`, `textContent` at `notes-web/src/app.js:7` | click: add a note with the tag "work", and the list shows the tag |
+| S6 | Filter the list by one tag, in the browser (depends on question 1: the server way adds `notes-web/src/api.js`, `?tag=` in `docs/api.md`, and the F4 fix) | `notes-web/index.html`, `notes-web/src/app.js` | FIT: `textContent` | click: add 2 notes, tag one "work", pick "work", and only that note shows |
+
+</details>
+
 <details><summary>Impact: size per part</summary>
 
 | Part | Size | Notes |
@@ -140,7 +153,7 @@ Measured in notes-api (the current repo, with 4 of the 6 files). notes-web was r
 
 </details>
 
-<sub>Made by blast-radius v0.7.0</sub>
+<sub>Made by blast-radius v0.8.0</sub>
 
 <!-- blast-radius:after id=idea-add-tags-notes version=1 date=2026-11-27 -->
 ## Blast radius AFTER: Add tags to notes
@@ -209,6 +222,7 @@ Overall: L, from Risk and Security. Only 2 of the 6 parts are L, so not XL.
 - Missed (4): `docs/api.md` (still to do, F2), `notes-web/index.html` and `notes-web/src/app.js` (still to do, F5), `notes-web/src/api.js` (a "maybe" whose "if" came true: the filter is on the server, so it needs `listNotes(tag)`; still to do, F5)
 - Maybe, not changed (1): `AGENTS.md:7` (lists the calls notes-web makes; add `?tag=` when notes-web uses it)
 - Questions still open (4): 2 (no update route yet), 3 (no tag limits; the match is exact and case-sensitive), 4 (`002_tags.sql` added, but no code runs it, F7), 5 (WHY is still a guess). Answered: 1 (the filter is on the server)
+- Steps (1 of 6 done): S1 not done (bad JSON still crashes the API, F3), S2 done, S3 not done (F1, F6), S4 not done (F2), S5 not done (F5), S6 partly (the filter went to the server, `?tag=`; notes-web is not done, F5)
 - Not committed (0)
 - Checks: not run (no --run-checks)
 - Accuracy 50% (fair): 4 hits / (4 + 0 + 4). The guess had the right API files. The misses are the docs and the whole notes-web side, which is not started.
@@ -301,4 +315,4 @@ Not changed (seen): `src/server.js` (`startsWith('/notes')` passes `?tag=` throu
 
 </details>
 
-<sub>Made by blast-radius v0.7.0</sub>
+<sub>Made by blast-radius v0.8.0</sub>

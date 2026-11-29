@@ -1,9 +1,9 @@
 ---
 name: blast-radius
-description: Measure what a ticket, issue, idea, or PR changes in the code, and how well it fits. BEFORE the work - WHAT, WHY, an impact guess, code to reuse, and rules to follow. AFTER the work - the real diff vs the guess, plus duplication, smells, broken standards, security, test trust (do the tests prove WHAT, with no drift or cheating), a look ahead at what the change can cause later (other code, code flow, design), and a merge score. Use for "/blast-radius", "blast radius", "impact of this ticket", "how big is this change", "what does this touch", or when a branch or PR is ready for review.
+description: Measure what a ticket, issue, idea, or PR changes in the code, and how well it fits. BEFORE the work - WHAT, WHY, an impact guess, code to reuse, rules to follow, and the steps to do the work in order. AFTER the work - the real diff vs the guess, plus duplication, smells, broken standards, security, test trust (do the tests prove WHAT, with no drift or cheating), a look ahead at what the change can cause later (other code, code flow, design), and a merge score. Use for "/blast-radius", "blast radius", "impact of this ticket", "how big is this change", "what does this touch", or when a branch or PR is ready for review.
 license: MIT
 metadata:
-  version: 0.7.0
+  version: 0.8.0
   repo: https://github.com/BaiGanio/skills
 ---
 
@@ -19,10 +19,11 @@ Understand a change before and after it is made:
 6. **SECURITY**: what changes for auth, input, secrets, and data?
 7. **AHEAD** (AFTER only): what can the change cause later, in other code, the code flow, and the design?
 8. **TEST TRUST** (AFTER only): do the tests prove WHAT, or do they only pass?
+9. **STEPS** (BEFORE only): in what order does a dev do the work, and how do they check each step?
 
 Two modes:
 
-- **BEFORE**: the work has not started. Guess the impact. Find code to reuse, smells to know about, and the rules the work must follow.
+- **BEFORE**: the work has not started. Guess the impact. Find code to reuse, smells to know about, and the rules the work must follow. Write the steps to do the work, in order.
 - **AFTER**: the work is done. Measure the real diff, compare it with the BEFORE guess, check the diff for FIT, HEALTH, and SECURITY, check that the tests prove WHAT (no drift, no cheating), look ahead for risks that are not bugs yet, and give a merge score (0-100) from a fixed rule.
 
 ## Rules
@@ -180,6 +181,22 @@ Read [references/diagrams.md](references/diagrams.md). Draw:
 3. **Cross-repo flow**: when more than 1 repo is hit, or when the change depends on another repo (step 4.7). In AFTER, a repo is hit only when the diff changed it. A repo with only should-change work is not hit: show it in the impact map with the `todo` class.
 
 Use Mermaid in files and GitHub comments. Use ASCII in Azure DevOps comments and in the chat summary.
+
+## 7a. STEPS (BEFORE only)
+
+Write the steps a dev follows to do the work. Use what steps 3-7 found. Do not map the code again.
+
+- One row per step: an ID (S1, S2, ...), what to do, the files, what it uses, and a check. "Uses" names F-IDs, FIT rules, and code to reuse (`file:line`). Point to them. Do not write their text again.
+- Order:
+  1. A high "Now:" finding that blocks the work (often its own commit or ticket).
+  2. The code that other code calls, before its callers.
+  3. The contract and its doc.
+  4. Clients in other repos.
+  5. Deploy and migrations.
+- Tests go in the step they prove. There is no "write the tests" step at the end. After each step, the old and the new tests pass.
+- Every **change** and **new** file is in at least 1 step. Every "Done when" check is the check of at least 1 step. A **maybe** file goes in a step only with its "if": "(if question 4 is yes: also `002_tags.sql`)".
+- Open questions: follow the choice that the report sized. Mark a step that an answer can change: "(depends on question 1)". When the report sized no choice for a question that changes the work, stop there: the last row is "blocked by question <n>".
+- Max 8 steps. An S change has 1 to 3 steps.
 
 ## 8. Write the report
 

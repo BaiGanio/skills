@@ -30,6 +30,15 @@ Only the top box, the impact map, and the open questions are open. All other sec
 
 1. <question for the ticket author>
 
+<details><summary>Steps (<n>)</summary>
+
+| ID | Do | Files | Uses | Check |
+|---|---|---|---|---|
+| S1 | <what to do> | `path/to/file` | F1, reuse `file:line`, FIT: <rule> | <a test, command, or click path that shows it works> |
+| S2 | <what to do> (depends on question 1) | `path/to/file` | F3 | <check> |
+
+</details>
+
 <details><summary>Impact: size per part</summary>
 
 | Part | Size | Notes |
@@ -91,7 +100,7 @@ Not changed (seen): <files a reader may expect to change but do not, or leave th
 
 </details>
 
-<sub>Made by blast-radius v0.7.0</sub>
+<sub>Made by blast-radius v0.8.0</sub>
 ```
 
 If there is no older version, leave out the History block.
@@ -142,6 +151,7 @@ Overall: <real size: which rule gave it (scoring.md "Overall size")>.
 - Missed (<n>): `d` (<still to do, or wrong guess?>)
 - Maybe, not changed (<n>): `e` (<why it is not needed yet>)
 - Questions still open (<n>): <BEFORE question numbers, each with a short why, or "none">. Answered: <numbers, with how>
+- Steps (<n> of <n> done): S1 done, S2 partly (<why>), S3 not done (<F-ID or Missed file>). Leave this line out when the BEFORE report has no Steps block.
 - Not committed (<n>): `f` (code only: leave out `docs/blast-radius/`, after.md step 1)
 - Checks: <tests / lint / audit: pass, fail, or "not run (no --run-checks)">
 
@@ -201,7 +211,7 @@ Not changed (seen): <files a reader may expect to change but did not, or leave t
 
 </details>
 
-<sub>Made by blast-radius v0.7.0</sub>
+<sub>Made by blast-radius v0.8.0</sub>
 ```
 
 ### AFTER-only (no BEFORE report)
