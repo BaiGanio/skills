@@ -31,12 +31,11 @@ After each run, check `git status --short` in both repos: only the report file m
 
 ## delete-me repo (GitHub tests)
 
-The GitHub tests run on the private repo [BaiGanio/delete-me](https://github.com/BaiGanio/delete-me): a small notes app, `api/` and `web/` in one repo. The tests are GitHub issues with the label `testing`: #3 to #7, and #64 to #66.
+The GitHub tests run on the private repo [BaiGanio/delete-me](https://github.com/BaiGanio/delete-me): a small notes app, `api/` and `web/` in one repo. Its issues #1 to #6 are small feature requests. You run the real flow on them: `/blast-radius #<n>`, a branch from the issue, the work with your agent, a PR with "Fixes #<n>", then `/blast-radius <PR>`.
 
-```bash
-tests/delete-me/make-repo.sh <dir>     # make the repo again (then: gh repo create BaiGanio/delete-me --private --source <dir> --push)
-tests/delete-me/tags-work.sh           # made the branch tags-api in delete-me: ready-made dev work (the API part of tags only)
-```
+Each flow has a tracking issue in this repo, with the label `testing` and "delete-me" in the title: #3 to #7, and #64 to #66. Tick its boxes, and close it when all pass.
+
+To make the repo again: `tests/delete-me/make-repo.sh <dir>`, then `gh repo create BaiGanio/delete-me --private --source <dir> --push`, and make the 6 feature issues again.
 
 Planted problems. Keep this list here, not in delete-me: the agent must not see it.
 
