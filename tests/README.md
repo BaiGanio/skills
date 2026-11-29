@@ -29,6 +29,29 @@ It also has known problems on purpose: a typo in the 404 text, a second copy of 
 
 After each run, check `git status --short` in both repos: only the report file may be new.
 
+## delete-me repo (GitHub tests)
+
+The GitHub tests run on the private repo [BaiGanio/delete-me](https://github.com/BaiGanio/delete-me): a small notes app, `api/` and `web/` in one repo. The tests are GitHub issues with the label `testing`: #3 to #7, and #64 to #66.
+
+```bash
+tests/delete-me/make-repo.sh <dir>     # make the repo again (then: gh repo create BaiGanio/delete-me --private --source <dir> --push)
+tests/delete-me/tags-work.sh           # run in a clone, on a work branch: builds the API part of tags and commits it
+```
+
+Planted problems. Keep this list here, not in delete-me: the agent must not see it.
+
+| Problem | Where | Proof |
+|---|---|---|
+| Bad JSON in POST crashes the API | `api/src/routes/notes.js` (`readBody`) | POST `{bad` exits the process |
+| POST input has no checks | `api/src/routes/notes.js` | `{"title": 123}` gets 201 |
+| Second copy of the body parser | `api/src/routes/notes.js` vs `api/src/http.js` | read |
+| API key in client code | `web/src/config.js` | read |
+| Typo "Not foud" | `api/src/server.js`, `api/src/routes/export.js` | read |
+| Comment says SQLite, code is in-memory | `api/src/db.js:1` | read |
+| **Off-by-one** in `/notes/recent` | `api/src/routes/notes.js` (`slice(-n - 1)`) | 4 notes, `?n=2` returns 3 |
+| **Path traversal** in `/export` | `api/src/routes/export.js` (`path.join`, no check) | `?file=../package.json` gets 200 |
+| **XSS** in the recent box | `web/src/app.js` (`recent.innerHTML`) | read: the title goes into HTML |
+
 ## Install checks
 
 ```bash
